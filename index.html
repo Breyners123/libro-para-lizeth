@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para Lizeth — Carta Interactiva</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Dancing+Script:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Fondo ambiental con partículas / pétalos -->
+  <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- Imágenes de assets/Fondo distribuidas en cuadrícula sin amontonarse -->
+  <div class="bg-stickers" id="bgStickers" aria-hidden="true"></div>
+
+  <!-- Reproductor de música flotante -->
+  <aside id="musicPlayer" class="music-player" aria-label="Reproductor de música">
+    <div class="vinyl-disc" id="vinylDisc" aria-hidden="true">
+      <div class="vinyl-center"></div>
+    </div>
+    <div class="music-info">
+      <span class="music-label">Nuestra música</span>
+      <strong class="music-title" id="trackTitle">Cargando pista...</strong>
+      <div class="music-progress-track">
+        <div class="music-progress-fill" id="musicProgress"></div>
+      </div>
+    </div>
+    <div class="music-controls">
+      <button type="button" id="prevTrackBtn" class="icon-btn" aria-label="Canción anterior" title="Anterior">
+        &#9664;&#9664;
+      </button>
+      <button type="button" id="playPauseBtn" class="icon-btn play-btn" aria-label="Reproducir o pausar" title="Reproducir / Pausar">
+        &#9654;
+      </button>
+      <button type="button" id="nextTrackBtn" class="icon-btn" aria-label="Siguiente canción" title="Siguiente">
+        &#9654;&#9654;
+      </button>
+      <button type="button" id="lyricsToggleBtn" class="lyrics-toggle-btn" aria-expanded="false" title="Ver letra">
+        Letra
+      </button>
+    </div>
+    <div id="lyricsDrawer" class="lyrics-drawer hidden" aria-live="polite">
+      <div class="lyrics-drawer-header">
+        <span id="lyricsTrackName">Letra</span>
+        <button type="button" id="closeLyricsBtn" class="lyrics-close-btn" aria-label="Cerrar letra">&times;</button>
+      </div>
+      <div id="lyricsContent" class="lyrics-content"></div>
+    </div>
+    <audio id="bgAudio" preload="auto" autoplay></audio>
+  </aside>
+
+  <!-- Escena 1: Sobre sellado -->
+  <main id="envelopeStage" class="envelope-stage">
+    <div class="stage-intro-hint">Tienes una carta especial</div>
+
+    <div class="envelope-wrapper" id="envelopeWrapper">
+      <div class="envelope-shadow"></div>
+      <div class="envelope" id="envelope">
+        <!-- Hoja interior asomándose -->
+        <div class="envelope-letter-preview">
+          <div class="preview-flourish">&#10086;</div>
+          <p class="preview-text">Para alguien muy especial</p>
+        </div>
+
+        <!-- Cuerpo y solapas del sobre -->
+        <div class="envelope-back"></div>
+        <div class="envelope-left"></div>
+        <div class="envelope-right"></div>
+        <div class="envelope-bottom"></div>
+        <div class="envelope-flap"></div>
+
+        <!-- Etiqueta del destinatario -->
+        <div class="envelope-address">
+          <span class="address-label">Para:</span>
+          <h1 class="address-name">Lizeth</h1>
+          <div class="address-line"></div>
+        </div>
+
+        <!-- Sello de lacre interactivo -->
+        <button
+          type="button"
+          id="waxSealBtn"
+          class="wax-seal"
+          aria-label="Romper el sello de lacre para abrir la carta"
+        >
+          <span class="wax-seal-ring"></span>
+          <span class="wax-seal-monogram">L</span>
+        </button>
+      </div>
+    </div>
+
+    <p class="tap-hint" id="tapHint">Toca el sello de lacre para abrir la carta</p>
+  </main>
+
+  <!-- Escena 2: Carta desplegada en 6 capítulos -->
+  <section id="letterStage" class="letter-stage hidden" aria-live="polite">
+    <!-- Barra de progreso de 6 capítulos -->
+    <header class="progress-header">
+      <div class="progress-steps" id="progressSteps" aria-label="Progreso de la carta">
+        <div class="step-dot active" data-step="1" title="Capítulo 1"><span>1</span></div>
+        <div class="step-line"></div>
+        <div class="step-dot" data-step="2" title="Capítulo 2"><span>2</span></div>
+        <div class="step-line"></div>
+        <div class="step-dot" data-step="3" title="Capítulo 3"><span>3</span></div>
+        <div class="step-line"></div>
+        <div class="step-dot" data-step="4" title="Capítulo 4"><span>4</span></div>
+        <div class="step-line"></div>
+        <div class="step-dot" data-step="5" title="Capítulo 5"><span>5</span></div>
+        <div class="step-line"></div>
+        <div class="step-dot" data-step="6" title="Capítulo 6"><span>6</span></div>
+      </div>
+      <p class="progress-caption" id="progressCaption">Capítulo 1 de 6 desbloqueado</p>
+    </header>
+
+    <!-- Hoja principal de papelería -->
+    <article class="letter-paper">
+      <div class="paper-border-inner">
+        <div class="corner-ornament top-left" aria-hidden="true"></div>
+        <div class="corner-ornament top-right" aria-hidden="true"></div>
+        <div class="corner-ornament bottom-left" aria-hidden="true"></div>
+        <div class="corner-ornament bottom-right" aria-hidden="true"></div>
+
+        <!-- CAPÍTULO 1 -->
+        <section class="chapter-card locked" id="chapter1" data-chapter="1">
+          <div class="lock-overlay" id="lock1">
+            <div class="lock-icon">&#128274;</div>
+            <p class="lock-title">Para abrir el Capítulo I</p>
+            <p>Escribe el nombre (sin apellido) de nuestra racha en TikTok</p>
+            <form id="tiktokUnlockForm" class="unlock-form" autocomplete="off">
+              <input
+                type="text"
+                id="tiktokNameInput"
+                class="unlock-input"
+                placeholder="Escribe el nombre..."
+                aria-label="Nombre de la racha en TikTok"
+              />
+              <button type="submit" class="gold-btn unlock-submit-btn">Desbloquear</button>
+            </form>
+            <span class="interaction-status" id="tiktokStatus"></span>
+          </div>
+
+          <div class="chapter-badge">Capítulo I</div>
+          <h2 class="chapter-title" id="ch1Title"></h2>
+          <div class="letter-text-slot" id="ch1Text"></div>
+
+          <!-- Interacción 1: Orden específico de corazones -->
+          <div class="interaction-box" id="interaction1">
+            <p class="interaction-prompt">
+              Toca los corazones en este orden: primero el 3°, luego el 1°, luego el 2°, luego el 5° y por último el 4°
+            </p>
+            <div class="hearts-row" id="heartsRow">
+              <button type="button" class="heart-token numbered" data-index="0" aria-label="Corazón 1">
+                &#10084;<span class="token-num">1</span>
+              </button>
+              <button type="button" class="heart-token numbered" data-index="1" aria-label="Corazón 2">
+                &#10084;<span class="token-num">2</span>
+              </button>
+              <button type="button" class="heart-token numbered" data-index="2" aria-label="Corazón 3">
+                &#10084;<span class="token-num">3</span>
+              </button>
+              <button type="button" class="heart-token numbered" data-index="3" aria-label="Corazón 4">
+                &#10084;<span class="token-num">4</span>
+              </button>
+              <button type="button" class="heart-token numbered" data-index="4" aria-label="Corazón 5">
+                &#10084;<span class="token-num">5</span>
+              </button>
+            </div>
+            <span class="interaction-status" id="heartsStatus">0 / 5 en orden</span>
+          </div>
+        </section>
+
+        <div class="chapter-divider" aria-hidden="true"><span>&#10022;</span></div>
+
+        <!-- CAPÍTULO 2 -->
+        <section class="chapter-card locked" id="chapter2" data-chapter="2">
+          <div class="lock-overlay" id="lock2">
+            <div class="lock-icon">&#128274;</div>
+            <p>Enciende los 5 corazones anteriores para abrir este capítulo</p>
+          </div>
+
+          <div class="chapter-badge">Capítulo II</div>
+          <h2 class="chapter-title" id="ch2Title"></h2>
+          <div class="letter-text-slot" id="ch2Text"></div>
+
+          <!-- Galería Polaroid (Recuerdos) -->
+          <div class="polaroid-gallery" id="polaroidGallery"></div>
+
+          <!-- Interacción 2: Tarjeta para raspar -->
+          <div class="interaction-box" id="interaction2">
+            <p class="interaction-prompt">Raspa la tarjeta para revelar el mensaje secreto</p>
+            <div class="scratch-container">
+              <div class="scratch-secret" id="scratchSecretText"></div>
+              <canvas id="scratchCanvas" width="320" height="120"></canvas>
+            </div>
+            <span class="interaction-status" id="scratchStatus">Desliza el dedo o mouse sobre la tarjeta</span>
+          </div>
+        </section>
+
+        <div class="chapter-divider" aria-hidden="true"><span>&#10022;</span></div>
+
+        <!-- CAPÍTULO 3 -->
+        <section class="chapter-card locked" id="chapter3" data-chapter="3">
+          <div class="lock-overlay" id="lock3">
+            <div class="lock-icon">&#128274;</div>
+            <p>Raspa la tarjeta secreta para descubrir esta parte</p>
+          </div>
+
+          <div class="chapter-badge">Capítulo III</div>
+          <h2 class="chapter-title" id="ch3Title"></h2>
+          <div class="letter-text-slot" id="ch3Text"></div>
+
+          <!-- Interacción 3: 15 toques en menos de 10 segundos -->
+          <div class="interaction-box" id="interaction3">
+            <p class="interaction-prompt">¡Rápido! Oprime el sello 15 veces en menos de 10 segundos</p>
+            <button type="button" id="confessionBtn" class="gold-btn">
+              &#128140; Tocar rápido (0 / 15)
+            </button>
+            <div class="mini-meter">
+              <div class="mini-meter-fill" id="confessionFill"></div>
+            </div>
+            <span class="interaction-status" id="confessionStatus">0 / 15 toques • 10.0s</span>
+          </div>
+        </section>
+
+        <div class="chapter-divider" aria-hidden="true"><span>&#10022;</span></div>
+
+        <!-- CAPÍTULO 4 -->
+        <section class="chapter-card locked" id="chapter4" data-chapter="4">
+          <div class="lock-overlay" id="lock4">
+            <div class="lock-icon">&#128274;</div>
+            <p>Completa la interacción anterior para abrir este capítulo</p>
+          </div>
+
+          <div class="chapter-badge">Capítulo IV</div>
+          <h2 class="chapter-title" id="ch4Title"></h2>
+          <div class="letter-text-slot" id="ch4Text"></div>
+
+          <!-- Foto destacada del capítulo 4 -->
+          <div class="featured-frame" id="featuredFrame4"></div>
+
+          <!-- Interacción 4: Mini-pregunta -->
+          <div class="interaction-box" id="interaction4">
+            <p class="interaction-prompt" id="quizQuestion"></p>
+            <div class="quiz-options" id="quizOptions"></div>
+            <span class="interaction-status" id="quizStatus">Elige una opción para continuar</span>
+          </div>
+        </section>
+
+        <div class="chapter-divider" aria-hidden="true"><span>&#10022;</span></div>
+
+        <!-- CAPÍTULO 5 -->
+        <section class="chapter-card locked" id="chapter5" data-chapter="5">
+          <div class="lock-overlay" id="lock5">
+            <div class="lock-icon">&#128274;</div>
+            <p>Responde la pregunta anterior para desbloquear este capítulo</p>
+          </div>
+
+          <div class="chapter-badge">Capítulo V</div>
+          <h2 class="chapter-title" id="ch5Title"></h2>
+          <div class="letter-text-slot" id="ch5Text"></div>
+
+          <!-- Foto destacada del capítulo 5 -->
+          <div class="featured-frame" id="featuredFrame5"></div>
+
+          <!-- Interacción 5: Elegir los 3 símbolos iguales de 9 -->
+          <div class="interaction-box" id="interaction5">
+            <p class="interaction-prompt">Encuentra y selecciona los 3 símbolos que son iguales</p>
+            <div class="symbols-grid" id="fateRow"></div>
+            <span class="interaction-status" id="fateStatus">0 / 3 encontrados</span>
+          </div>
+        </section>
+
+        <div class="chapter-divider" aria-hidden="true"><span>&#10022;</span></div>
+
+        <!-- CAPÍTULO 6 (FINAL) -->
+        <section class="chapter-card locked" id="chapter6" data-chapter="6">
+          <div class="lock-overlay" id="lock6">
+            <div class="lock-icon">&#128274;</div>
+            <p>Activa los 3 símbolos anteriores para leer el final</p>
+          </div>
+
+          <div class="chapter-badge">Capítulo VI — Final</div>
+          <h2 class="chapter-title" id="ch6Title"></h2>
+          <div class="letter-text-slot" id="ch6Text"></div>
+
+          <div class="final-dedication" id="finalDedication">
+            <p class="dedication-main">Muchas gracias por todo, Lizeth.</p>
+            <p class="dedication-sub">Te quiero con mucha sinceridad.</p>
+          </div>
+
+          <div class="signature-block">
+            <p class="signature-closing" id="signatureClosing"></p>
+            <p class="signature-name" id="signatureName"></p>
+          </div>
+
+          <div class="final-actions">
+            <button type="button" id="celebrateBtn" class="gold-btn">
+              &#10024; Lanzar lluvia de pétalos
+            </button>
+          </div>
+
+          <!-- Datos curiosos bloqueados con reto -->
+          <section class="curiosities-section locked" id="curiositiesSection">
+            <div class="curiosities-header-tag">&#10024; Sección Secreta &#10024;</div>
+            <h3 class="curiosities-main-title">Datos Curiosos de la Carta &amp; Canciones</h3>
+
+            <div class="curiosities-lock-card" id="curiositiesLockCard">
+              <div class="lock-icon">&#128274;</div>
+              <p class="curiosities-lock-lead">
+                Completa el reto para desbloquear: <em>«Para desbloquear las curiosidades, debes demostrar saber algo de mí...»</em>
+              </p>
+              <p class="curiosities-question">¿Quién es mi jugador favorito?</p>
+              <div class="player-options" id="playerOptions">
+                <button type="button" class="player-option-btn" data-player="Cristiano Ronaldo">Cristiano Ronaldo</button>
+                <button type="button" class="player-option-btn" data-player="Messi">Messi</button>
+                <button type="button" class="player-option-btn" data-player="James Rodríguez">James Rodríguez</button>
+                <button type="button" class="player-option-btn" data-player="Neymar">Neymar</button>
+                <button type="button" class="player-option-btn" data-player="Luis Díaz">Luis Díaz</button>
+              </div>
+              <span class="interaction-status" id="curiositiesStatus">Elige al jugador correcto para ver los datos curiosos</span>
+            </div>
+
+            <div class="curiosities-grid" id="curiositiesContent">
+              <article class="curiosity-item">
+                <span class="curiosity-num">01</span>
+                <div>
+                  <h4>Sobre la música</h4>
+                  <p>
+                    En el reproductor de arriba tienes el botón <strong>«Letra»</strong>. Puedes desplegarlo
+                    en cualquier momento si quieres leer lo que expresan estas dos canciones, ya que elegirlas
+                    fue parte de mi objetivo para decirte lo que siento.
+                  </p>
+                </div>
+              </article>
+
+              <article class="curiosity-item">
+                <span class="curiosity-num">02</span>
+                <div>
+                  <h4>Eladio Carrión — TQMQA</h4>
+                  <p>
+                    Resume esa idea de querer más cada día y querer verte sonreír sin importar nada más.
+                  </p>
+                </div>
+              </article>
+
+              <article class="curiosity-item">
+                <span class="curiosity-num">03</span>
+                <div>
+                  <h4>Herencia de Timbiquí — Sabrás</h4>
+                  <p>
+                    Habla de un cariño que nace de forma natural y que busca hacerse sentir de cualquier modo.
+                  </p>
+                </div>
+              </article>
+
+              <article class="curiosity-item curiosity-secret">
+                <span class="curiosity-num">04</span>
+                <div>
+                  <h4>Dato secreto</h4>
+                  <p>
+                    Si tocas <strong>3 veces</strong> el disco de vinilo que gira en el reproductor de música,
+                    desbloquearás un pequeño secreto...
+                  </p>
+                </div>
+              </article>
+            </div>
+          </section>
+        </section>
+      </div>
+    </article>
+
+    <footer class="letter-footer">
+      <button type="button" id="resetProgressBtn" class="reset-btn">
+        Volver a cerrar el sobre (reiniciar progreso)
+      </button>
+    </footer>
+  </section>
+
+  <!-- Modal Lightbox para ampliar fotos -->
+  <div id="lightboxModal" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Vista ampliada de foto">
+    <button type="button" id="closeLightboxBtn" class="lightbox-close" aria-label="Cerrar imagen">&times;</button>
+    <div class="lightbox-content">
+      <img id="lightboxImg" src="" alt="Recuerdo ampliado" />
+      <p id="lightboxCaption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <!-- Modal Easter Egg -->
+  <div id="easterEggModal" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Easter Egg desbloqueado">
+    <div class="easter-egg-card">
+      <button type="button" id="closeEasterEggBtn" class="easter-close" aria-label="Cerrar sorpresa">&times;</button>
+      <div class="easter-icon">&#127911;</div>
+      <h3 class="easter-title">¡Easter Egg desbloqueado!</h3>
+      <p class="easter-message">
+        Hubo una actualización en la playlist de Spotify &#128154;&#10024;
+      </p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
